@@ -3,7 +3,7 @@
 
   var KEY = "rozana-v1";
   var THEME_KEY = "rozana-theme";
-  var HADITH = window.HADITH, SUNNAH = window.SUNNAH;
+  var HADITH = window.HADITH, SUNNAH = window.SUNNAH, TOPICS = window.TOPICS || [];
 
   /* ---------- state ---------- */
   function blank() { return { learned: {}, days: {}, sunnahLog: {}, todayPick: null }; }
@@ -19,6 +19,7 @@
   var tab = "today";
   var review = false;
   var recite = false;
+  var topicFilter = "all";
   var confirmReset = false;
   var flash = "";
 
@@ -61,6 +62,10 @@
 
   /* ---------- daily picks ---------- */
   function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function topicLabel(id) {
+    var t = byId(TOPICS, id);
+    return t ? t.label : "";
+  }
   function pickToday() {
     var t = today();
     if (state.todayPick && state.todayPick.date === t && byId(HADITH, state.todayPick.id)) return;
@@ -129,7 +134,8 @@
     var btn;
     if (done) btn = '<button class="btn done" data-act="undoH">Done for today. Tap to undo</button>';
     else btn = '<button class="btn primary" data-act="markH">' + (revision ? "I revised it" : "I memorized it") + "</button>";
-    return '<article class="card hero"><span class="tag">' + label + "</span>" +
+    return '<article class="card hero"><div class="tags"><span class="tag">' + label + '</span>' +
+      (h.topic ? '<span class="tag topic">' + topicLabel(h.topic) + "</span>" : "") + "</div>" +
       arabic(h.ar, "", recite) +
       (recite ? '<p class="veil-note">Text is hidden. Say it aloud, then tap the Arabic to check.</p>' : "") +
       '<p class="en">' + h.en + '</p><p class="ref">' + h.ref + '</p><p class="why">' + h.why + "</p>" +
@@ -154,23 +160,51 @@
   }
 
   function viewHadith() {
-    var ids = Object.keys(state.learned).sort(function (a, b) {
-      return state.learned[b] < state.learned[a] ? -1 : state.learned[b] > state.learned[a] ? 1 : a < b ? 1 : -1;
-    });
-    var n = ids.length;
-    var items = ids.map(function (id) {
-      var h = byId(HADITH, id);
-      if (!h) return "";
-      return '<details class="item"><summary><span>' + h.ref + '</span><span class="count">Learned ' + nice(state.learned[id]) + '</span></summary><div class="body">' +
+    var learnedIds = Object.keys(state.learned);
+    var n = learnedIds.length;
+    var chips = '<div class="chips" role="group" aria-label="Filter hadith by topic">' +
+      '<button class="chip" data-topic="all" aria-pressed="' + (topicFilter === "all") + '">All <span>' + HADITH.length + "</span></button>" +
+      '<button class="chip" data-topic="learned" aria-pressed="' + (topicFilter === "learned") + '">Memorized <span>' + n + "</span></button>" +
+      TOPICS.map(function (tp) {
+        var cnt = HADITH.filter(function (h) { return h.topic === tp.id; }).length;
+        return '<button class="chip" data-topic="' + tp.id + '" aria-pressed="' + (topicFilter === tp.id) + '">' + tp.label + " <span>" + cnt + "</span></button>";
+      }).join("") +
+      "</div>";
+
+    var filtered;
+    if (topicFilter === "learned") {
+      filtered = learnedIds.sort(function (a, b) {
+        return state.learned[b] < state.learned[a] ? -1 : state.learned[b] > state.learned[a] ? 1 : a < b ? 1 : -1;
+      }).map(function (id) { return byId(HADITH, id); }).filter(Boolean);
+    } else if (topicFilter === "all") {
+      filtered = HADITH;
+    } else {
+      filtered = HADITH.filter(function (h) { return h.topic === topicFilter; });
+    }
+
+    var heading = topicFilter === "all" ? "All hadith" : topicFilter === "learned" ? "Memorized hadith" : topicLabel(topicFilter);
+    var items = filtered.map(function (h) {
+      var doneDate = state.learned[h.id];
+      var badge = doneDate
+        ? '<span class="status-pill">Learned ' + nice(doneDate) + "</span>"
+        : '<span class="count">To learn</span>';
+      return '<details class="item"><summary><span class="item-meta"><span>' + h.ref + '</span><span class="topic-sub">' + topicLabel(h.topic) + "</span></span>" + badge + '</summary><div class="body">' +
         arabic(h.ar, "sm") +
         '<p class="en' + (review ? " veil" : "") + '">' + h.en + "</p>" +
         (review ? '<p class="veil-note">Meaning is hidden. Recall it, then tap the blurred text.</p>' : "") +
         '<p class="why">' + h.why + "</p></div></details>";
     }).join("");
-    return '<div class="stack"><div class="row between"><h2>Memorized hadith</h2><span class="count">' + n + " of " + HADITH.length + "</span></div>" +
+
+    var emptyMsg = topicFilter === "learned"
+      ? "Nothing memorized yet. Memorize today’s hadith and it will appear here for revision."
+      : "No hadith in this topic yet.";
+
+    return '<div class="stack"><div class="row between"><h2>Memorized progress</h2><span class="count">' + n + " of " + HADITH.length + "</span></div>" +
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + HADITH.length + '" aria-valuenow="' + n + '"><div style="width:' + Math.round(n / HADITH.length * 100) + '%"></div></div>' +
+      chips +
+      '<div class="row between"><h2>' + heading + '</h2><span class="count">' + filtered.length + (filtered.length === 1 ? " hadith" : " hadith") + "</span></div>" +
       '<label class="switch"><input type="checkbox" id="review"' + (review ? " checked" : "") + '> Test myself: hide the meaning</label>' +
-      (n ? '<div class="list">' + items + "</div>" : '<div class="empty">Nothing here yet. Memorize today’s hadith and it will appear in this list for revision.</div>') + "</div>";
+      (filtered.length ? '<div class="list">' + items + "</div>" : '<div class="empty">' + emptyMsg + "</div>") + "</div>";
   }
 
   function viewSunnah() {
@@ -258,11 +292,15 @@
   };
 
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-tab],[data-act],.veil");
+    var el = e.target.closest("[data-tab],[data-topic],[data-act],.veil");
     if (!el) return;
     if (el.dataset.tab) {
       tab = el.dataset.tab; confirmReset = false; flash = "";
       render(); window.scrollTo(0, 0); return;
+    }
+    if (el.dataset.topic) {
+      topicFilter = el.dataset.topic;
+      render(); return;
     }
     if (el.classList.contains("veil") && !el.dataset.act) {
       el.classList.remove("veil");

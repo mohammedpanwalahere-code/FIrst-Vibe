@@ -10,7 +10,7 @@
   --accent-on: #f2fbf6;
   --flame: #b86e00;
   --flame-soft: #f6e6c8;
-  --font-ar: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  --font-ar: "Lateef", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
   --font-read: "Literata", Georgia, "Times New Roman", serif;
   --font-ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
@@ -71,12 +71,22 @@ p { margin: 0; }
 /* cards */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .card.hero { border-radius: 20px; padding: 22px 20px; }
-.ar { font-family: var(--font-ar); font-size: clamp(1.7rem, 7vw, 2.3rem); line-height: 2.05; text-align: right; direction: rtl; margin: 0; transition: filter 0.25s; }
-.ar.sm { font-size: 1.45rem; line-height: 1.9; }
+.ar { font-family: var(--font-ar); font-size: clamp(2rem, 8.2vw, 2.75rem); line-height: 1.95; text-align: right; direction: rtl; margin: 0; transition: filter 0.25s; font-weight: 400; }
+.ar.sm { font-size: 1.85rem; line-height: 1.85; }
 .en { font-family: var(--font-read); font-size: 1.04rem; line-height: 1.6; max-width: 65ch; }
 .ref { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .why { font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
 .tag { align-self: flex-start; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--soft); padding: 4px 9px; border-radius: 999px; }
+.tag.topic { color: var(--muted); background: var(--paper); border: 1px solid var(--line); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.chip span { font-size: 0.74rem; opacity: 0.78; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-on); border-color: var(--accent); }
+.chip[aria-pressed="true"] span { opacity: 0.9; }
+.item-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.item-meta .topic-sub { font-size: 0.74rem; color: var(--muted); }
+.status-pill { font-size: 0.72rem; font-weight: 600; color: var(--accent); background: var(--soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
 .veil { filter: blur(9px); cursor: pointer; user-select: none; }
 .veil-note { font-size: 0.78rem; color: var(--muted); }
 
