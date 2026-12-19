@@ -1,4 +1,11 @@
 /* Layout: one narrow column, bottom tab bar on phones, big Arabic as the hero of the Today screen. */
+@font-face {
+  font-family: "Al Qalam Quran Majeed";
+  src: url("https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/fonts/al-qalam-quran-majeed.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --paper: #f2f5ef;
   --surface: #fbfcf9;
@@ -10,7 +17,7 @@
   --accent-on: #f2fbf6;
   --flame: #b86e00;
   --flame-soft: #f6e6c8;
-  --font-ar: "Lateef", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  --font-ar: "Al Qalam Quran Majeed", "Lateef", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
   --font-read: "Literata", Georgia, "Times New Roman", serif;
   --font-ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
@@ -71,8 +78,8 @@ p { margin: 0; }
 /* cards */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .card.hero { border-radius: 20px; padding: 22px 20px; }
-.ar { font-family: var(--font-ar); font-size: clamp(2rem, 8.2vw, 2.75rem); line-height: 1.95; text-align: right; direction: rtl; margin: 0; transition: filter 0.25s; font-weight: 400; }
-.ar.sm { font-size: 1.85rem; line-height: 1.85; }
+.ar { font-family: var(--font-ar); font-size: clamp(1.85rem, 7.6vw, 2.5rem); line-height: 2.15; text-align: right; direction: rtl; margin: 0; transition: filter 0.25s; font-weight: 400; }
+.ar.sm { font-size: 1.6rem; line-height: 2.05; }
 .en { font-family: var(--font-read); font-size: 1.04rem; line-height: 1.6; max-width: 65ch; }
 .ref { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .why { font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
